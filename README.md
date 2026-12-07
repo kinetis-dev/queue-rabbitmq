@@ -23,7 +23,7 @@ API-first applications, developed in the
 [kinetis-dev/kinetis](https://github.com/kinetis-dev/kinetis) monorepo.
 
 Adds RabbitMQ as a queue backend. `push()`/`pop()`/`ack()`/`fail()` work
-exactly like any other backend — only your configuration changes.
+exactly like any other backend; only your configuration changes.
 `release()` does too, with one difference worth knowing: it's two
 separate AMQP operations rather than one atomic step, so a crash between
 them can redeliver a job twice. See
@@ -32,9 +32,9 @@ for why, and what other backends don't share this.
 
 Delays are broker-driven and independent of each other: a job delayed by
 three seconds waits three seconds, not the hour an earlier delayed job on
-the same queue still has to go. A delay is a floor — the job is available
+the same queue still has to go. A delay is a floor: the job is available
 no sooner than that, and the broker delivers it when it gets to it.
-Nothing beyond a stock RabbitMQ is needed — no plugin. A delayed retry
+Nothing beyond a stock RabbitMQ is needed, no plugin. A delayed retry
 travels the same ladder: `release()` publishes its replacement into it
 rather than onto the real queue, still confirmed before the original
 delivery is discarded. Delays cap at 4,194,303 seconds (about 48 days),
@@ -54,7 +54,7 @@ The factory builds the queue's own `Thesis\Amqp\Client` and hands the
 queue that client's `disconnect()`, so `RabbitMqQueue` declares
 `Kinetis\Queue\DisposableQueueInterface` and `dispose()` closes the
 channel and the connection when the worker ends. Building one yourself
-means registering that — `$app->onDispose($queue->dispose(...))`; the
+means registering that (`$app->onDispose($queue->dispose(...))`); the
 bootstrap behind `QUEUE_CONNECTION=rabbitmq` already does. A
 `RabbitMqQueue` constructed directly around a client you built
 disconnects nothing: that client stays yours.
@@ -62,7 +62,7 @@ disconnects nothing: that client stays yours.
 `RabbitMqQueue` declares `Kinetis\Queue\ClearableQueueInterface`,
 purging the queue and every delay tier and reporting the total the
 broker says it removed. `queue.purge` leaves messages already delivered
-to a consumer and not yet acked in place — the broker's own rule, which
+to a consumer and not yet acked in place, the broker's own rule, which
 happens to be exactly the contract's.
 
 A delivery tag is scoped to its channel, and reusing one is a
@@ -82,9 +82,9 @@ QUEUE_RABBITMQ_URL=amqp://guest:guest@localhost:5672/
 | Key | Default | Purpose |
 |---|---|---|
 | `QUEUE_RABBITMQ_URL` | *(required)* | `amqp://` URI. |
-| `QUEUE_RABBITMQ_QUEUE_PREFIX` | — | Prepended to every queue name. |
+| `QUEUE_RABBITMQ_QUEUE_PREFIX` | none | Prepended to every queue name. |
 
-Both are scoped — `QUEUE_RABBITMQ_URL` + `events` →
+Both are scoped: `QUEUE_RABBITMQ_URL` + `events` →
 `QUEUE_EVENTS_RABBITMQ_URL`. [`kinetis/queue`](https://github.com/kinetis-dev/queue)'s own keys
 (`QUEUE_CONNECTION`, `QUEUE_MAX_ATTEMPTS`, ...) are documented in that
 package; full reference:
@@ -95,7 +95,7 @@ The URI's username, password and vhost are percent-decoded, so
 with the password `p@ssword` against the vhost `/staging`.
 
 A queue name resolves directly to a RabbitMQ queue of that name, declared
-durable the first time anything touches it — nothing to create ahead of
+durable the first time anything touches it, so there is nothing to create ahead of
 time. Delayed jobs additionally use queues and exchanges named
 `{queue}.delay.{seconds}s`, declared the same way; a queue name can't
 contain a `.`, so none of them can collide with a queue of your own.
@@ -112,4 +112,4 @@ documentation:
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

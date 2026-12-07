@@ -19,7 +19,7 @@ use InvalidArgumentException;
  *
  * So a delay is spent across a ladder of holding queues, tier $i holding
  * a message for 2^$i seconds, and a delay is the binary sum of the tiers
- * it sets — 3600 seconds visits tiers 11, 10, 9 and 4. Every message in a
+ * it sets: 3600 seconds visits tiers 11, 10, 9 and 4. Every message in a
  * tier owes the same wait, so FIFO order and expiry order are the same
  * order and nothing can be held up by a message owing longer.
  *
@@ -28,7 +28,7 @@ use InvalidArgumentException;
  * buys is independence between delays, not delivery at a wall-clock
  * instant.
  *
- * Routing between tiers is the broker's work — nothing polls, and no
+ * Routing between tiers is the broker's work: nothing polls, and no
  * process holds state between hops. The delay's bit pattern travels as
  * the routing key (TIER_COUNT words of `0`/`1`, most significant first),
  * and each tier owns one topic exchange asking whether bit $i is set. A
@@ -64,13 +64,13 @@ final class DelayLadder
     public const int TOP_TIER = 21;
 
     /**
-     * Every tier set at once — the longest delay this ladder can spend.
+     * Every tier set at once: the longest delay this ladder can spend.
      */
     public const int MAX_DELAY_SECONDS = (1 << (self::TOP_TIER + 1)) - 1;
 
     private const int TIER_COUNT = self::TOP_TIER + 1;
 
-    // Never instantiated — every method here is static.
+    // Never instantiated; every method here is static.
     private function __construct() {}
 
     /**
@@ -88,7 +88,7 @@ final class DelayLadder
     }
 
     /**
-     * The tier a delay enters the ladder at — its highest set bit, and so
+     * The tier a delay enters the ladder at: its highest set bit, and so
      * the only tier that can be its first hop.
      *
      * @param positive-int $delaySeconds
@@ -149,7 +149,7 @@ final class DelayLadder
 
     /**
      * The binding key matching every delay whose bit $tier is (or is not)
-     * set — `*` for each higher bit, the bit itself, then `#` for the
+     * set: `*` for each higher bit, the bit itself, then `#` for the
      * lower bits the tier below asks about instead.
      *
      * @param int<0, self::TOP_TIER> $tier
@@ -173,7 +173,7 @@ final class DelayLadder
     }
 
     /**
-     * The topic exchange asking whether bit $tier is set — where a delay
+     * The topic exchange asking whether bit $tier is set, where a delay
      * entering at $tier is published, and where the tier above it
      * dead-letters into.
      *

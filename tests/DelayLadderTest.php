@@ -54,7 +54,7 @@ final class DelayLadderTest extends TestCase
     /**
      * The tiers a delay is routed through add up to that delay, so a job
      * comes due no sooner than it asked to wait. When the broker then
-     * moves it on is the broker's own business — see DelayLadder.
+     * moves it on is the broker's own business; see DelayLadder.
      */
     #[DataProvider('delays')]
     public function test_the_tiers_a_delay_visits_add_up_to_that_delay(int $delaySeconds): void
@@ -70,8 +70,8 @@ final class DelayLadderTest extends TestCase
 
     /**
      * A topic exchange delivers one copy per matching binding, so a delay
-     * matching both of a tier's bindings would be duplicated — one copy
-     * held, one falling straight through — and a delay matching neither
+     * matching both of a tier's bindings would be duplicated (one copy
+     * held, one falling straight through), and a delay matching neither
      * would be dropped.
      */
     #[DataProvider('delays')]
@@ -89,7 +89,7 @@ final class DelayLadderTest extends TestCase
 
     /**
      * A short delay pushed after a long one shares whatever tiers the two
-     * have in common, and waits the same fixed time in each of them — the
+     * have in common, and waits the same fixed time in each of them: the
      * property a single holding queue with per-message expiration cannot
      * offer, and the reason the long delay cannot hold the short one up.
      */
@@ -110,7 +110,7 @@ final class DelayLadderTest extends TestCase
 
     /**
      * Each tier of the ladder is entered at most once, and always from a
-     * higher one — the message can only move downward, so no tier can
+     * higher one: the message can only move downward, so no tier can
      * hold it twice and no dead-letter cycle can form.
      */
     #[DataProvider('delays')]
@@ -143,7 +143,7 @@ final class DelayLadderTest extends TestCase
 
     /**
      * The ceiling exists because the client encodes a tier's TTL as a
-     * signed 32-bit millisecond value — one more tier would go out
+     * signed 32-bit millisecond value; one more tier would go out
      * negative.
      */
     public function test_the_top_tier_ttl_fits_a_signed_32_bit_millisecond_field(): void
@@ -170,7 +170,7 @@ final class DelayLadderTest extends TestCase
 
     /**
      * Every ladder name carries a `.`, which QueueContract's own
-     * queue-name grammar rejects — so no logical queue name, prefixed or
+     * queue-name grammar rejects, so no logical queue name, prefixed or
      * not, can ever resolve to one of these.
      */
     public function test_ladder_names_cannot_collide_with_a_logical_queue_name(): void

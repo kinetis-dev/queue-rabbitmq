@@ -20,7 +20,7 @@ use Thesis\Amqp\Client;
 
 /**
  * Who disconnects the client, and when. `Client::disconnect()` closes
- * the channel factory — this queue's own channel with it — and then the
+ * the channel factory (this queue's own channel with it) and then the
  * connection, and returns at once when nothing has connected yet, which
  * is what lets the whole file run with no broker reachable and makes it
  * the check that disposal before the queue's first frame is safe.

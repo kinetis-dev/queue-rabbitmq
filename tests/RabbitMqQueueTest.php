@@ -24,17 +24,17 @@ use Thesis\Amqp\PublishResult;
 
 /**
  * Argument validation, wire-format decoding, and the gate every publish
- * passes through — the parts of RabbitMqQueue that are pure PHP and
+ * passes through: the parts of RabbitMqQueue that are pure PHP and
  * throw before, or independently of, any broker round trip. Backend
  * correctness itself (a real delay actually elapsing, priority cycling,
  * a real ack/nack round trip, release() leaving an unpublished job
  * unacked) is never unit-tested against a fake, matching this package's
  * established "swap the storage, not the whole system, and don't fake
- * what a real backend has to prove" discipline — that verification lives
+ * what a real backend has to prove" discipline; that verification lives
  * in tests-integration/ against a real broker.
  *
  * Thesis\Amqp\Client's own constructor only builds its internal
- * connection/channel factories — confirmed by reading its source — and
+ * connection/channel factories (confirmed by reading its source) and
  * never opens a real socket; the connection is established lazily,
  * inside Sync\Once, on the first call that actually needs one
  * (channel()/connect()). A Client pointed at an unreachable broker is
@@ -91,7 +91,7 @@ final class RabbitMqQueueTest extends TestCase
 
     /**
      * The delay ceiling is checked in push() itself, alongside the shared
-     * QueueContract validation and before any I/O — the same shape
+     * QueueContract validation and before any I/O, the same shape
      * SqsQueue's own 900-second cap takes, and for the same reason: a
      * delay this backend cannot hold for as long as it was asked to is
      * the caller's mistake to hear about, not something to publish and
@@ -116,7 +116,7 @@ final class RabbitMqQueueTest extends TestCase
 
     /**
      * release() carries the ladder ceiling push() does, and checks it in
-     * the same place: before any I/O. The gate is what this proves —
+     * the same place: before any I/O. The gate is what this proves:
      * reaching the broker at all would raise a connection failure from
      * this unreachable client instead, so an InvalidArgumentException
      * here can only have come from ahead of it.
@@ -203,7 +203,7 @@ final class RabbitMqQueueTest extends TestCase
 
     /**
      * buildQueuedJob() is where a corrupted AMQP header's malformed value
-     * is actually caught — proven directly with a hand-built headers
+     * is actually caught, proven directly with a hand-built headers
      * array (no real broker round trip needed, since this method was
      * extracted specifically to make that possible), so the wiring
      * between it and QueueContract::storedInt() is exercised
@@ -243,7 +243,7 @@ final class RabbitMqQueueTest extends TestCase
      * A stored completed-attempts count of exactly PHP_INT_MAX is a
      * valid integer, but buildQueuedJob()'s `+ 1` would overflow it to a
      * float and fail QueuedJob's typed constructor with a TypeError. The
-     * decode path rejects it as corrupted storage instead — in the
+     * decode path rejects it as corrupted storage instead, in the
      * native int form an AMQP field table carries.
      */
     public function test_build_queued_job_rejects_a_stored_attempts_header_of_php_int_max(): void
@@ -316,7 +316,7 @@ final class RabbitMqQueueTest extends TestCase
 
     /**
      * Zero is a maxAttempts push() accepts and writes, so the decoder
-     * carries it back as the stored override it is — distinct from the
+     * carries it back as the stored override it is, distinct from the
      * absent header, which leaves the processing worker's own default in
      * charge.
      */
@@ -414,7 +414,7 @@ final class RabbitMqQueueTest extends TestCase
 
     /**
      * A JSON *list* args value ("args": ["value"], no object keys) is a
-     * real, distinct malformed shape from "not an array at all" above —
+     * real, distinct malformed shape from "not an array at all" above;
      * is_array() alone would have accepted it. Confirming it throws
      * MalformedQueuedJobDataException here, from buildQueuedJob() itself
      * (the exact function getFrom() wraps in

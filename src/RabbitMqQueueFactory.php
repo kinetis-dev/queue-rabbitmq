@@ -7,8 +7,8 @@ namespace Kinetis\QueueRabbitMq;
 use Kinetis\Config\Config;
 
 /**
- * Builds the RabbitMQ queue backend `QUEUE_CONNECTION=rabbitmq` selects
- * — called by `kinetis/queue`'s own `QueueFactory::fromConfig()`, gated
+ * Builds the RabbitMQ queue backend `QUEUE_CONNECTION=rabbitmq` selects,
+ * called by `kinetis/queue`'s own `QueueFactory::fromConfig()`, gated
  * behind a `class_exists()` check so core never depends on this package
  * directly.
  *
@@ -17,7 +17,7 @@ use Kinetis\Config\Config;
  * connection-driven factory stays on `QueueInterface`.
  *
  * The client is built here and belongs to the queue that gets it, so
- * its disconnect() travels with it as the queue's disposer — see
+ * its disconnect() travels with it as the queue's disposer; see
  * `Kinetis\Queue\DisposableQueueInterface`. A caller binding this
  * result itself registers `$queue->dispose(...)` on the scope it binds
  * into; `Kinetis\Queue\PackageBootstrap` does that for the queue

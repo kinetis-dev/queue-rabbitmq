@@ -10,7 +10,7 @@ use Thesis\Amqp\Client;
 use Thesis\Amqp\Config as AmqpConfig;
 
 /**
- * $connection selects a named connection via Config::scopedKey() — plugged
+ * $connection selects a named connection via Config::scopedKey(), plugged
  * into kinetis/queue's QueueFactory dispatch when QUEUE_CONNECTION=rabbitmq,
  * never resolved automatically by type.
  */

@@ -8,7 +8,7 @@ use RuntimeException;
 use Thesis\Amqp\PublishResult;
 
 /**
- * A publish RabbitMQ did not acknowledge — see `RabbitMqQueue`'s own
+ * A publish RabbitMQ did not acknowledge; see `RabbitMqQueue`'s own
  * docblock for why every publish waits for that acknowledgement, and
  * what release() does with this.
  *
@@ -18,7 +18,7 @@ use Thesis\Amqp\PublishResult;
 final class PublishNotConfirmedException extends RuntimeException
 {
     /**
-     * The channel answered, and the answer was not an acknowledgement —
+     * The channel answered, and the answer was not an acknowledgement:
      * `Nacked` (the broker refused the message), `Unrouted` (mandatory
      * publishing found no queue to route it to), `Canceled`, or
      * `Waiting`.

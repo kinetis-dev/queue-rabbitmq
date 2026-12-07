@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Real-backend regression coverage for RabbitMqQueue — push/pop/ack/
+ * Real-backend regression coverage for RabbitMqQueue (push/pop/ack/
  * release/fail, maxAttempts round-tripping through message headers
  * (including the no-maxAttempts case reading back null), priority-queue
  * fallthrough across two real queues, real delays through the delay
@@ -11,7 +11,7 @@ declare(strict_types=1);
  * size()/clear() reaching those from a connection that never pushed
  * them), release() refusing to settle a job the broker has not confirmed
  * the replacement for, and that Kinetis\Async\concurrently() still
- * composes correctly once this connection is open — against a real
+ * composes correctly once this connection is open) against a real
  * RabbitMQ broker.
  */
 
@@ -124,7 +124,7 @@ $queue->ack($popped);
 //
 // Four seconds is one set bit with two clear ones under it, so the
 // message leaves its holding queue and falls through both lower tiers'
-// exchanges to reach the real queue — the routing path a delay ending in
+// exchanges to reach the real queue, the routing path a delay ending in
 // a set bit (the three-second one below) never takes.
 
 $start = microtime(true);
@@ -134,7 +134,7 @@ check('a delayed job is not visible before its delay elapses', $queue->pop(timeo
 $popped = $queue->pop(timeoutSeconds: 10);
 $elapsed = microtime(true) - $start;
 check('the delayed job becomes visible after its delay elapses', $popped?->args['message'] === 'delayed');
-check("it came due no sooner than its delay — {$elapsed}s elapsed", $elapsed >= 4.0);
+check("it came due no sooner than its delay: {$elapsed}s elapsed", $elapsed >= 4.0);
 $queue->ack($popped);
 
 // --- a short delay is not held up by a longer one pushed before it ---
@@ -155,14 +155,14 @@ $queue->push(new RabbitMqIntegrationTestJob('three-seconds'), delaySeconds: 3, q
 $popped = $queue->pop(timeoutSeconds: 30, queues: ['blocked']);
 $elapsed = microtime(true) - $start;
 check('the short delay comes due while the longer one is still waiting', $popped?->args['message'] === 'three-seconds');
-check("it waited its own delay, not the longer one — {$elapsed}s elapsed", $elapsed >= 3.0 && $elapsed < 20.0);
+check("it waited its own delay, not the longer one: {$elapsed}s elapsed", $elapsed >= 3.0 && $elapsed < 20.0);
 $queue->ack($popped);
 
 // --- size() and clear() see delayed jobs from a process that never pushed them ---
 //
 // A fresh RabbitMqQueue on its own connection knows nothing but the queue
-// name — the same position `kinetis queue:stats` and `kinetis queue:clear`
-// start from — so counting and purging a job still waiting out its delay
+// name (the same position `kinetis queue:stats` and `kinetis queue:clear`
+// start from), so counting and purging a job still waiting out its delay
 // has to work from that name alone.
 
 $queue->push(new RabbitMqIntegrationTestJob('waiting'), delaySeconds: 600, queue: 'blocked');
@@ -246,7 +246,7 @@ check(
     'a job in the last of four queues, the first three empty, is still found',
     $found?->args['message'] === 'found-immediately',
 );
-check("found within a couple of real seconds, not the full 10s timeout — took {$elapsed}s", $elapsed < 3.0);
+check("found within a couple of real seconds, not the full 10s timeout: took {$elapsed}s", $elapsed < 3.0);
 $queue->ack($found);
 
 try {

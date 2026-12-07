@@ -30,12 +30,12 @@ use Throwable;
  * `Thesis\Amqp\Client` connection opens, two 50ms timer tasks through
  * `concurrently()` still return promptly. `Kinetis\Async\ConcurrentBatch`
  * parks on a targeted Revolt suspension resumed by its own tasks,
- * unaffected by any other registered watcher — and this connection's
+ * unaffected by any other registered watcher, and this connection's
  * channel keeps a permanent background reader registered, since AMQP is
  * push-capable and heartbeats or deliveries can arrive at any time.
  *
- * A queue is declared durable on first use — by push(), pop() or
- * release(), whichever touches it first — and never provisioned ahead of
+ * A queue is declared durable on first use (by push(), pop() or
+ * release(), whichever touches it first) and never provisioned ahead of
  * that, the same stance every other backend here takes. A delayed push()
  * or release() declares the tiers its own delay uses; size()/clear()
  * declare every tier, since a message parked by another process can be
@@ -47,7 +47,7 @@ use Throwable;
  * broker's answer is awaited: `Channel::publish()` returning means the
  * frames reached the socket, not that RabbitMQ accepted, routed or
  * durably recorded anything. release() is where that decides whether a
- * job can be lost — it publishes the replacement, waits for the
+ * job can be lost: it publishes the replacement, waits for the
  * acknowledgement, and only then discards the original with
  * `nack(requeue: false)`, so an unconfirmed publish raises
  * Exception\PublishNotConfirmedException with the original still unacked
@@ -64,7 +64,7 @@ use Throwable;
  * invoked more than once for the same logical job.
  *
  * AMQP 0-9-1 has no native attempt count, only a boolean `redelivered`
- * flag, so `attempts`/`maxAttempts` travel as message headers — carried
+ * flag, so `attempts`/`maxAttempts` travel as message headers, carried
  * forward by release() republishing with an incremented `attempts`
  * header, since nack's `requeue` flag redelivers a message unchanged and
  * cannot update its headers.
@@ -76,14 +76,14 @@ use Throwable;
  * backend raises no Exception\StaleJobHandleException of its own.
  *
  * One channel per instance, opened lazily and reused for every
- * publish/get/ack/nack — the same one-client-per-worker lifecycle the
+ * publish/get/ack/nack, the same one-client-per-worker lifecycle the
  * other backends have.
  *
  * pop() sweeps every queue in priority order with basic.get, which is
  * always an immediate, non-blocking request, then suspends through
  * Revolt for up to a second before sweeping again, less when less of
  * the deadline remains. AMQP 0-9-1 offers no blocking-wait-with-timeout
- * primitive, so that paced sweep is what bounds an idle pop() — see
+ * primitive, so that paced sweep is what bounds an idle pop(); see
  * QueueInterface for the contract it meets.
  *
  * $queueNamePrefix maps "high"/"default" onto "myapp-high"/"myapp-default"
@@ -152,7 +152,7 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
 
             // PRESERVE_ZERO_FRACTION: without it, an integral-valued
             // float argument (4.0) encodes as "4" and decodes back as an
-            // int — a silent type change JobSerializer's own
+            // int, a silent type change JobSerializer's own
             // portable-value contract promises never happens.
             $message = new Message(
                 body: json_encode($serialized, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION),
@@ -219,7 +219,7 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
 
     /**
      * The replacement is published, confirmed by the broker, and only
-     * then is the original delivery discarded — see this class's own
+     * then is the original delivery discarded; see this class's own
      * docblock for what each of those two steps protects against.
      *
      * $delaySeconds sends that replacement through the same delay ladder
@@ -249,7 +249,7 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
         }
 
         // PRESERVE_ZERO_FRACTION: $job->args already went through this
-        // exact encoding once at push() time — re-encoding it the same
+        // exact encoding once at push() time, and re-encoding it the same
         // way here keeps a released job's own float values from
         // silently narrowing on a second pass through this codepath.
         $this->publishWithDelay(
@@ -301,7 +301,7 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
      * Every field goes through a QueueContract decode helper: a
      * non-Kinetis publisher can put anything in an AMQP field table, and
      * a `(int)` cast would read a non-numeric header as 0. A missing
-     * attempts header is not corruption — push() never writes one, only
+     * attempts header is not corruption: push() never writes one, only
      * release() does, so a first delivery has none and `?? 0` reads that
      * as zero completed attempts. maxAttempts is likewise only written
      * when push() got a non-null value. The PHP_INT_MAX - 1 ceiling keeps
@@ -347,7 +347,7 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
     /**
      * queueDeclare() answers with the queue's current message count, so
      * the declare this backend performs on first touch doubles as the
-     * count — no separate management-API call, and no passive declare,
+     * count: no separate management-API call, and no passive declare,
      * which would close the channel for a delay tier no process has
      * created yet. A job waiting out its delay sits in one of those
      * tiers and is outstanding here the same as on every other backend,
@@ -357,8 +357,8 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
      * message dead-lettering while the reads run lands on either side of
      * one: leaving tier 0 for the real queue, read last, it is counted
      * twice, and dropping into a tier already read it is counted in
-     * neither. QueueInterface's own docblock says what the result is for
-     * — a monitoring signal, not a value to branch on.
+     * neither. QueueInterface's own docblock says what the result is for:
+     * a monitoring signal, not a value to branch on.
      *
      * Messages already delivered to a consumer and not yet acked are
      * excluded by the broker's own count, matching the reserved/
@@ -403,7 +403,7 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
 
     /**
      * Disconnects the client this queue owns, if it was given one to
-     * own — closing its channel factory, this instance's own channel
+     * own, closing its channel factory, this instance's own channel
      * with it, and the connection. The disposer is dropped as it runs,
      * so a second call releases nothing a second time.
      */
@@ -434,8 +434,8 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
     /**
      * The one publication path push() and release() share: a message due
      * now goes onto the real queue over the default exchange, and a
-     * delayed one enters the ladder at the tier its highest set bit names
-     * — declaring whatever topology that hop needs first. Factored out so
+     * delayed one enters the ladder at the tier its highest set bit names,
+     * declaring whatever topology that hop needs first. Factored out so
      * a retry's delay travels the exact route a delayed enqueue does,
      * rather than through a second implementation that could diverge from
      * it.
@@ -486,8 +486,8 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
     /**
      * The one place a publish becomes a fact rather than a written
      * frame. Every outcome other than an acknowledgement throws, so a
-     * caller's next statement — release()'s nack, in the case that
-     * matters — only runs against a message RabbitMQ has taken
+     * caller's next statement (release()'s nack, in the case that
+     * matters) only runs against a message RabbitMQ has taken
      * responsibility for.
      *
      * @throws PublishNotConfirmedException
@@ -510,7 +510,7 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
      * validated at construction, and the name itself validated right
      * here. Every broker call this result reaches wants a
      * non-empty-string, and asserting in the scope that builds the name
-     * is what proves it one — PHPStan carries no caller's own validation
+     * is what proves it one; PHPStan carries no caller's own validation
      * across the concatenation. QueueContract's assertions are pure, so
      * re-checking a name a public entry point has already validated
      * costs nothing and keeps the proof local to the name it applies to.
@@ -549,7 +549,7 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
 
     /**
      * Declares the delay tiers up to $upToTier, and the exchanges and
-     * bindings routing a message down through them — see DelayLadder for
+     * bindings routing a message down through them; see DelayLadder for
      * what that topology is and why. Tiers already declared by this
      * instance are skipped, and a delay needing a higher tier than any
      * before it extends the ladder upward from there.
@@ -612,8 +612,8 @@ final class RabbitMqQueue implements ClearableQueueInterface, DisposableQueueInt
 
     /**
      * A tier holds a message for its own whole TTL and then hands it to
-     * the tier below — or, from tier 0, straight back to the real queue
-     * over the default exchange, which is the one hop no exchange of this
+     * the tier below (or, from tier 0, straight back to the real queue
+     * over the default exchange), which is the one hop no exchange of this
      * ladder can route, since the bit it would ask about is the one the
      * message has just finished paying.
      *

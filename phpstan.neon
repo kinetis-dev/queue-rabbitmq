@@ -1,5 +1,13 @@
+includes:
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+
 parameters:
-    level: 8
+    level: max
+    checkImplicitMixed: true
+    checkMissingOverrideMethodAttribute: true
+    checkMissingCallableSignature: true
+    reportPossiblyNonexistentGeneralArrayOffset: true
+    reportPossiblyNonexistentConstantArrayOffset: true
     paths:
         - src
 
